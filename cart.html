@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Medicart</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-pills"></i>
+                    <span><a href="index.html" style="color: white; text-decoration: none;">Medicart</a></span>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search medicines, health products...">
+                    <button onclick="searchProducts()"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="nav-actions">
+                    <button class="cart-btn" onclick="window.location.href='cart.html'">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cartCount">0</span>
+                    </button>
+                    <button class="login-btn" onclick="showLogin()">Login</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main style="margin-top: 100px; padding: 2rem;">
+        <div class="cart-container" style="max-width: 1200px; margin: 0 auto;">
+            <h1>Shopping Cart</h1>
+            
+            <div class="cart-content" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+                <div class="cart-items-section">
+                    <div id="cartItemsList">
+                        <!-- Cart items will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="cart-summary" style="background: #f9f9f9; padding: 2rem; border-radius: 10px; height: fit-content;">
+                    <h3>Order Summary</h3>
+                    <div class="summary-row" style="display: flex; justify-content: space-between; margin: 1rem 0;">
+                        <span>Subtotal:</span>
+                        <span>₹<span id="subtotal">0</span></span>
+                    </div>
+                    <div class="summary-row" style="display: flex; justify-content: space-between; margin: 1rem 0;">
+                        <span>Delivery:</span>
+                        <span>₹<span id="delivery">50</span></span>
+                    </div>
+                    <hr>
+                    <div class="summary-row" style="display: flex; justify-content: space-between; margin: 1rem 0; font-weight: bold; font-size: 1.2rem;">
+                        <span>Total:</span>
+                        <span>₹<span id="finalTotal">50</span></span>
+                    </div>
+                    <button class="checkout-btn" onclick="proceedToCheckout()" style="width: 100%; margin-top: 1rem;">
+                        Proceed to Checkout
+                    </button>
+                    <a href="products.html" style="display: block; text-align: center; margin-top: 1rem; color: #2c5aa0;">
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLogin()">&times;</span>
+            <h2>Login</h2>
+            <form id="loginForm">
+                <input type="email" placeholder="Email" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+            <p>Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRegister()">&times;</span>
+            <h2>Register</h2>
+            <form id="registerForm">
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit">Register</button>
+            </form>
+            <p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Additional styles for cart page
+        const cartPageStyle = document.createElement('style');
+        cartPageStyle.textContent = `
+            .cart-item-card {
+                background: white;
+                border: 1px solid #ddd;
+                border-radius: 10px;
+                padding: 1rem;
+                margin-bottom: 1rem;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+            .cart-item-image {
+                width: 80px;
+                height: 80px;
+                background: #f0f0f0;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2rem;
+            }
+            .cart-item-details {
+                flex: 1;
+            }
+            .cart-item-controls {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+            .empty-cart {
+                text-align: center;
+                padding: 4rem 2rem;
+                color: #666;
+            }
+            .empty-cart i {
+                font-size: 4rem;
+                margin-bottom: 1rem;
+                color: #ddd;
+            }
+            @media (max-width: 768px) {
+                .cart-content {
+                    grid-template-columns: 1fr !important;
+                }
+                .cart-item-card {
+                    flex-direction: column;
+                    text-align: center;
+                }
+            }
+        `;
+        document.head.appendChild(cartPageStyle);
+
+        // Load cart items for cart page
+        function loadCartPage() {
+            const cartItemsList = document.getElementById('cartItemsList');
+            
+            if (cart.length === 0) {
+                cartItemsList.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>Your cart is empty</h3>
+                        <p>Add some products to get started</p>
+                        <a href="products.html" class="cta-btn">Shop Now</a>
+                    </div>
+                `;
+                updateCartSummary();
+                return;
+            }
+
+            cartItemsList.innerHTML = cart.map(item => `
+                <div class="cart-item-card">
+                    <div class="cart-item-image">${item.image}</div>
+                    <div class="cart-item-details">
+                        <h4>${item.name}</h4>
+                        <p style="color: #666; margin: 0.5rem 0;">Price: ₹${item.price}</p>
+                        <p style="color: #2c5aa0; font-weight: bold;">Total: ₹${item.price * item.quantity}</p>
+                    </div>
+                    <div class="cart-item-controls">
+                        <div class="quantity-controls">
+                            <button onclick="updateQuantityPage(${item.id}, -1)">-</button>
+                            <span style="margin: 0 1rem; font-weight: bold;">${item.quantity}</span>
+                            <button onclick="updateQuantityPage(${item.id}, 1)">+</button>
+                        </div>
+                        <button onclick="removeFromCartPage(${item.id})" style="background: #ff4444; color: white; border: none; padding: 0.5rem; border-radius: 5px; cursor: pointer;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateCartSummary();
+        }
+
+        // Update quantity on cart page
+        function updateQuantityPage(productId, change) {
+            updateQuantity(productId, change);
+            loadCartPage();
+        }
+
+        // Remove from cart on cart page
+        function removeFromCartPage(productId) {
+            removeFromCart(productId);
+            loadCartPage();
+        }
+
+        // Update cart summary
+        function updateCartSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const delivery = subtotal > 0 ? 50 : 0;
+            const total = subtotal + delivery;
+            
+            document.getElementById('subtotal').textContent = subtotal;
+            document.getElementById('delivery').textContent = delivery;
+            document.getElementById('finalTotal').textContent = total;
+        }
+
+        // Proceed to checkout
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) + 50;
+            alert(`Order placed successfully! Total: ₹${total}\n\nThank you for shopping with Medicart!`);
+            cart = [];
+            updateCartCount();
+            loadCartPage();
+        }
+
+        // Load cart page on DOM ready
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCartPage();
+            updateCartCount();
+        });
+    </script>
+</body>
+</html>

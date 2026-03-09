@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order - Medicart</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .track-container {
+            max-width: 800px;
+            margin: 120px auto 2rem;
+            padding: 2rem;
+        }
+        .track-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .track-header h1 {
+            color: #2c5aa0;
+            margin-bottom: 0.5rem;
+        }
+        .order-info-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .eta-display {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        .eta-display h2 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+        .eta-display p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .tracking-timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+        .timeline-item {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .timeline-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+        .timeline-icon.completed {
+            background: #4CAF50;
+            color: white;
+        }
+        .timeline-icon.active {
+            background: #2c5aa0;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        .timeline-icon.pending {
+            background: #e0e0e0;
+            color: #999;
+        }
+        .timeline-content {
+            flex: 1;
+            padding-top: 0.5rem;
+        }
+        .timeline-content h3 {
+            margin: 0 0 0.25rem 0;
+            color: #333;
+        }
+        .timeline-content p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 25px;
+            top: 50px;
+            bottom: 50px;
+            width: 2px;
+            background: #e0e0e0;
+        }
+        .delivery-person {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .delivery-person-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #2c5aa0;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .back-btn {
+            background: #2c5aa0;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-pills"></i>
+                    <span><a href="index.html" style="color: white; text-decoration: none;">Medicart</a></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="track-container">
+        <button class="back-btn" onclick="window.location.href='index.html'">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </button>
+
+        <div class="track-header">
+            <h1><i class="fas fa-map-marker-alt"></i> Track Your Order</h1>
+        </div>
+
+        <div class="order-info-card">
+            <h3>Order Details</h3>
+            <p><strong>Order ID:</strong> <span id="orderId">Loading...</span></p>
+            <p><strong>Order Date:</strong> <span id="orderDate">Loading...</span></p>
+            <p><strong>Total Amount:</strong> ₹<span id="orderAmount">0</span></p>
+        </div>
+
+        <div class="eta-display">
+            <h2 id="etaTime">Calculating...</h2>
+            <p id="etaMessage">Estimated delivery time</p>
+        </div>
+
+        <div class="tracking-timeline">
+            <div class="timeline-line"></div>
+            
+            <div class="timeline-item">
+                <div class="timeline-icon completed">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="timeline-content">
+                    <h3>Order Placed</h3>
+                    <p id="placedTime">Just now</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-icon active" id="packedIcon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="timeline-content">
+                    <h3>Order Packed</h3>
+                    <p id="packedTime">Packing your order...</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-icon pending" id="shippedIcon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <div class="timeline-content">
+                    <h3>Out for Delivery</h3>
+                    <p id="shippedTime">Pending</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-icon pending" id="deliveredIcon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="timeline-content">
+                    <h3>Delivered</h3>
+                    <p id="deliveredTime">Pending</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="delivery-person" id="deliveryPerson" style="display: none;">
+            <div class="delivery-person-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div>
+                <h4 style="margin: 0 0 0.25rem 0;">Delivery Partner</h4>
+                <p style="margin: 0; color: #666;">Rajesh Kumar</p>
+                <p style="margin: 0; color: #2c5aa0; font-size: 0.9rem;">
+                    <i class="fas fa-phone"></i> +91 98765 43210
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('orderId');
+
+        async function loadOrderDetails() {
+            if (!orderId) {
+                alert('No order ID provided');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/order/${orderId}`);
+                if (!response.ok) {
+                    throw new Error('Order not found');
+                }
+                const order = await response.json();
+                updateTrackingUI(order);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to load order details');
+                // Fallback to localStorage for demo purposes if API fails
+                const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                const localOrder = userOrders.find(o => o.orderId === orderId);
+                if (localOrder) {
+                   updateTrackingUI(localOrder);
+                } else {
+                   window.location.href = 'index.html';
+                }
+            }
+        }
+
+        function updateTrackingUI(order) {
+            document.getElementById('orderId').textContent = order.order_id || order.orderId;
+            const orderDate = new Date(order.order_date || order.orderDate);
+            document.getElementById('orderDate').textContent = orderDate.toLocaleString();
+            document.getElementById('orderAmount').textContent = order.total_amount || order.total;
+
+            const orderTimestamp = new Date(order.order_date || order.orderDate).getTime();
+            const currentTime = Date.now();
+            const elapsedMinutes = Math.floor((currentTime - orderTimestamp) / 60000);
+            
+            const etaMinutes = order.eta_minutes || order.etaMinutes || 30;
+            const deliveryType = etaMinutes <= 30 ? 'Express Delivery' : etaMinutes <= 40 ? 'Fast Delivery' : 'Standard Delivery';
+            
+            let remainingMinutes = Math.max(0, etaMinutes - elapsedMinutes);
+            
+            document.getElementById('etaTime').textContent = remainingMinutes > 0 ? `${remainingMinutes} minutes` : 'Delivered!';
+            document.getElementById('etaMessage').textContent = remainingMinutes > 0 ? `${deliveryType} - Arriving soon!` : 'Your order has been delivered';
+            document.getElementById('placedTime').textContent = 'Order placed - ' + orderDate.toLocaleTimeString();
+
+            // Update status based on elapsed time
+            const packedTime = 5;
+            const shippedTime = 15;
+            
+            if (elapsedMinutes >= packedTime) {
+                document.getElementById('packedIcon').className = 'timeline-icon completed';
+                const packedTimestamp = new Date(orderTimestamp + packedTime * 60000);
+                document.getElementById('packedTime').textContent = 'Packed - ' + packedTimestamp.toLocaleTimeString();
+                document.getElementById('shippedIcon').className = 'timeline-icon active';
+            }
+            
+            if (elapsedMinutes >= shippedTime) {
+                document.getElementById('shippedIcon').className = 'timeline-icon completed';
+                const shippedTimestamp = new Date(orderTimestamp + shippedTime * 60000);
+                document.getElementById('shippedTime').textContent = 'Out for delivery - ' + shippedTimestamp.toLocaleTimeString();
+                document.getElementById('deliveredIcon').className = 'timeline-icon active';
+                document.getElementById('deliveredTime').textContent = 'Arriving soon...';
+                document.getElementById('deliveryPerson').style.display = 'flex';
+            }
+            
+            if (elapsedMinutes >= etaMinutes) {
+                document.getElementById('deliveredIcon').className = 'timeline-icon completed';
+                const deliveredTimestamp = new Date(orderTimestamp + etaMinutes * 60000);
+                document.getElementById('deliveredTime').textContent = 'Delivered - ' + deliveredTimestamp.toLocaleTimeString();
+                document.getElementById('etaTime').textContent = 'Delivered!';
+                document.getElementById('etaMessage').textContent = 'Your order has been delivered';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadOrderDetails);
+    </script>
+</body>
+</html>

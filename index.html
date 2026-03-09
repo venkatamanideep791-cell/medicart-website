@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicart - Online Pharmacy</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-pills"></i>
+                    <span>Medicart</span>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search medicines, health products...">
+                    <button onclick="searchProducts()"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="nav-actions">
+                    <button class="notification-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span id="notificationCount">3</span>
+                    </button>
+                    <button class="cart-btn" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cartCount">0</span>
+                    </button>
+                    <button id="myOrdersBtn" class="cart-btn" onclick="showMyOrders()" style="display: none;">
+                        <i class="fas fa-shopping-bag"></i>
+                    </button>
+                    <button class="login-btn" onclick="showLogin()">Login</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Your Health, Our Priority</h1>
+                <p>Order medicines online with fast delivery</p>
+                <div class="hero-buttons">
+                    <button class="cta-btn" onclick="scrollToProducts()">Shop Now</button>
+                    <button class="cta-btn upload-btn" onclick="showPrescriptionUpload()"><i class="fas fa-upload"></i> Upload Prescription</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="categories">
+            <h2>Shop by Category</h2>
+            <div class="category-grid">
+                <div class="category-card" onclick="filterByCategory('all')">
+                    <i class="fas fa-th"></i>
+                    <h3>All Products</h3>
+                </div>
+                <div class="category-card" onclick="filterByCategory('medicine')">
+                    <i class="fas fa-pills"></i>
+                    <h3>Medicines</h3>
+                </div>
+                <div class="category-card" onclick="filterByCategory('vitamins')">
+                    <i class="fas fa-leaf"></i>
+                    <h3>Vitamins</h3>
+                </div>
+                <div class="category-card" onclick="filterByCategory('personal-care')">
+                    <i class="fas fa-heart"></i>
+                    <h3>Personal Care</h3>
+                </div>
+                <div class="category-card" onclick="filterByCategory('baby-care')">
+                    <i class="fas fa-baby"></i>
+                    <h3>Baby Care</h3>
+                </div>
+                <div class="category-card" onclick="filterByCategory('24-7-health')">
+                    <i class="fas fa-clock"></i>
+                    <h3>24/7 Health</h3>
+                </div>
+                <div class="category-card" onclick="filterByCategory('skincare')">
+                    <i class="fas fa-spa"></i>
+                    <h3>Skincare</h3>
+                </div>
+            </div>
+        </section>
+
+        <section class="product-carousel-section">
+            <h2>Quick Add Products</h2>
+            <div class="carousel-wrapper">
+                <button class="carousel-arrow left" onclick="scrollCarousel('left')">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="product-carousel" id="productCarousel">
+                    <!-- Carousel products will be loaded here -->
+                </div>
+                <button class="carousel-arrow right" onclick="scrollCarousel('right')">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <section class="products" id="productsSection">
+            <h2>Featured Products</h2>
+            <div class="product-grid" id="productGrid">
+                <!-- Products will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Dropdown -->
+    <div id="notificationDropdown" class="notification-dropdown">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <button onclick="toggleNotifications()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <div class="notification-item offer">
+                <i class="fas fa-tag"></i>
+                <div class="notification-content">
+                    <h4>🎉 50% OFF Today!</h4>
+                    <p>Get 50% discount on all skincare products</p>
+                    <small>2 hours ago</small>
+                </div>
+            </div>
+            <div class="notification-item offer">
+                <i class="fas fa-gift"></i>
+                <div class="notification-content">
+                    <h4>Buy 1 Get 1 Free</h4>
+                    <p>Special offer on 24/7 Health products</p>
+                    <small>5 hours ago</small>
+                </div>
+            </div>
+            <div class="notification-item update">
+                <i class="fas fa-info-circle"></i>
+                <div class="notification-content">
+                    <h4>New Arrivals</h4>
+                    <p>Check out our latest health products</p>
+                    <small>1 day ago</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cartSidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>Shopping Cart</h3>
+            <button onclick="toggleCart()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cartItems" class="cart-items">
+            <!-- Cart items will be loaded here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <strong>Total: ₹<span id="cartTotal">0</span></strong>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">Checkout</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLogin()">&times;</span>
+            <h2>Login</h2>
+            <form id="loginForm">
+                <input type="email" id="loginEmail" placeholder="Email" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+            <p>Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
+            <p style="text-align: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+                <a href="#" onclick="closeLogin(); showAdminLoginModal(); return false;" style="color: #FF9800; font-weight: bold;">
+                    <i class="fas fa-user-shield"></i> Admin Login
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRegister()">&times;</span>
+            <h2>Register</h2>
+            <form id="registerForm">
+                <input type="text" id="regName" placeholder="Full Name" required>
+                <input type="email" id="regEmail" placeholder="Email" required>
+                <input type="tel" id="regPhone" placeholder="Contact Number" required>
+                <input type="password" id="regPassword" placeholder="Password" required>
+                <button type="submit">Register</button>
+            </form>
+            <p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+        </div>
+    </div>
+
+    <!-- Prescription Upload Modal -->
+    <div id="prescriptionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePrescription()">&times;</span>
+            <h2>Upload Prescription</h2>
+            <div class="upload-area">
+                <input type="file" id="prescriptionFile" accept="image/*" onchange="handlePrescriptionUpload(event)" style="display: none;">
+                <div class="upload-box" onclick="document.getElementById('prescriptionFile').click()">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #2c5aa0;"></i>
+                    <p>Click to upload prescription</p>
+                    <small>Supports: JPG, PNG (Clear prescription images)</small>
+                </div>
+                <div id="uploadedImage" style="margin-top: 1rem; text-align: center;"></div>
+            </div>
+            <div id="prescriptionResult" class="prescription-result"></div>
+        </div>
+    </div>
+
+    <!-- Address Modal -->
+    <div id="addressModal" class="modal">
+        <div class="modal-content address-modal-content">
+            <span class="close" onclick="closeAddress()">&times;</span>
+            <h2>Delivery Address</h2>
+            
+            <div id="addressList" class="address-list">
+                <!-- Saved addresses will be shown here -->
+            </div>
+            
+            <button class="add-address-btn" onclick="showAddressForm()">
+                <i class="fas fa-plus"></i> Add New Address
+            </button>
+            
+            <div id="addressForm" class="address-form" style="display: none;">
+                <h3>Add Delivery Address</h3>
+                <form onsubmit="saveAddress(event)">
+                    <input type="text" id="addrName" placeholder="Full Name" required>
+                    <input type="tel" id="addrPhone" placeholder="Phone Number" required pattern="[0-9]{10}">
+                    <input type="text" id="addrPincode" placeholder="Pin Code" required pattern="[0-9]{6}">
+                    <input type="text" id="addrHouse" placeholder="House No., Building Name" required>
+                    <input type="text" id="addrStreet" placeholder="Road Name, Area, Colony" required>
+                    <input type="text" id="addrLandmark" placeholder="Landmark (Optional)">
+                    <input type="text" id="addrCity" placeholder="City" required>
+                    <input type="text" id="addrState" placeholder="State" required>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0;">
+                        <input type="checkbox" id="addrDefault">
+                        <span>Set as default address</span>
+                    </label>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="submit" style="flex: 1; background: #4CAF50;">Save Address</button>
+                        <button type="button" onclick="hideAddressForm()" style="flex: 1; background: #999;">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            
+            <button class="proceed-btn" onclick="proceedToPayment()" id="proceedBtn" style="display: none;">
+                Proceed to Payment
+            </button>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content payment-modal-content">
+            <span class="close" onclick="closePayment()">&times;</span>
+            <h2>Payment Method</h2>
+            
+            <div class="order-summary">
+                <h3>Order Summary</h3>
+                <div id="deliveryETA" style="background: #e8f5e9; padding: 0.75rem; border-radius: 5px; margin-bottom: 1rem; color: #2e7d32; font-weight: bold; text-align: center;">
+                    <i class="fas fa-shipping-fast"></i> Express Delivery: 30-40 mins
+                </div>
+                <div id="orderItems"></div>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="summarySubtotal">₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Charges:</span>
+                    <span id="summaryDelivery">₹40</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Amount:</span>
+                    <span id="summaryTotal">₹0</span>
+                </div>
+            </div>
+            
+            <div class="payment-methods">
+                <h3>Select Payment Method</h3>
+                
+                <div class="payment-option" onclick="selectPayment('upi')">
+                    <input type="radio" name="payment" id="payUPI" value="upi">
+                    <label for="payUPI">
+                        <i class="fas fa-mobile-alt"></i>
+                        <div>
+                            <strong>UPI</strong>
+                            <small>Google Pay, PhonePe, Paytm</small>
+                        </div>
+                    </label>
+                </div>
+                
+                <div id="upiForm" class="payment-form" style="display: none;">
+                    <h4 style="margin-bottom: 1rem;">Select UPI App</h4>
+                    <div class="upi-apps">
+                        <button class="upi-app-btn" onclick="payWithUPI('phonepe')">
+                            <i class="fas fa-mobile-alt" style="color: #5f259f;"></i>
+                            <span>PhonePe</span>
+                        </button>
+                        <button class="upi-app-btn" onclick="payWithUPI('gpay')">
+                            <i class="fab fa-google-pay" style="color: #4285f4;"></i>
+                            <span>Google Pay</span>
+                        </button>
+                        <button class="upi-app-btn" onclick="payWithUPI('paytm')">
+                            <i class="fas fa-wallet" style="color: #00baf2;"></i>
+                            <span>Paytm</span>
+                        </button>
+                        <button class="upi-app-btn" onclick="payWithUPI('bhim')">
+                            <i class="fas fa-university" style="color: #097bed;"></i>
+                            <span>BHIM</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="payment-option" onclick="selectPayment('card')">
+                    <input type="radio" name="payment" id="payCard" value="card">
+                    <label for="payCard">
+                        <i class="fas fa-credit-card"></i>
+                        <div>
+                            <strong>Debit/Credit Card</strong>
+                            <small>Visa, Mastercard, RuPay</small>
+                        </div>
+                    </label>
+                </div>
+                
+                <div id="cardForm" class="payment-form" style="display: none;">
+                    <input type="text" id="cardNumber" placeholder="Card Number" maxlength="16">
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" style="flex: 1;">
+                        <input type="text" id="cardCVV" placeholder="CVV" maxlength="3" style="flex: 1;">
+                    </div>
+                    <input type="text" id="cardName" placeholder="Cardholder Name">
+                    <label>
+                        <input type="checkbox" id="saveCard"> Save card for future (Secure)
+                    </label>
+                </div>
+                
+                <div class="payment-option" onclick="selectPayment('netbanking')">
+                    <input type="radio" name="payment" id="payNet" value="netbanking">
+                    <label for="payNet">
+                        <i class="fas fa-university"></i>
+                        <div>
+                            <strong>Net Banking</strong>
+                            <small>All major banks supported</small>
+                        </div>
+                    </label>
+                </div>
+                
+                <div id="netbankingForm" class="payment-form" style="display: none;">
+                    <select id="bankSelect">
+                        <option value="">Select Your Bank</option>
+                        <option value="sbi">State Bank of India</option>
+                        <option value="hdfc">HDFC Bank</option>
+                        <option value="icici">ICICI Bank</option>
+                        <option value="axis">Axis Bank</option>
+                        <option value="kotak">Kotak Mahindra Bank</option>
+                        <option value="pnb">Punjab National Bank</option>
+                    </select>
+                </div>
+                
+                <div class="payment-option" onclick="selectPayment('cod')">
+                    <input type="radio" name="payment" id="payCOD" value="cod">
+                    <label for="payCOD">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <div>
+                            <strong>Cash on Delivery</strong>
+                            <small>Pay when you receive</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <button class="pay-now-btn" onclick="processPayment()" id="payNowBtn" disabled>
+                <i class="fas fa-check-circle"></i> Place Order
+            </button>
+        </div>
+    </div>
+
+    <!-- Payment Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content success-modal-content">
+            <div class="success-animation">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Order Placed Successfully!</h2>
+            <p>Payment completed. Your order is confirmed</p>
+            <div class="order-details">
+                <p><strong>Order ID:</strong> <span id="orderId"></span></p>
+                <p><strong>Amount Paid:</strong> <span id="amountPaid"></span></p>
+                <p><strong>Payment Method:</strong> <span id="paymentMethod"></span></p>
+            </div>
+            <button id="trackOrderBtn" style="width: 100%; background: #4CAF50; color: white; border: none; padding: 1rem; border-radius: 5px; cursor: pointer; font-size: 1rem; margin-bottom: 0.5rem;">
+                <i class="fas fa-map-marker-alt"></i> Track Order
+            </button>
+            <button class="continue-btn" onclick="closeSuccess()">Continue Shopping</button>
+        </div>
+    </div>
+
+    <!-- Admin PIN Modal -->
+    <div id="adminPinModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAdminPin()">&times;</span>
+            <h2 style="color: #1a237e; border-bottom: 3px solid #1a237e; padding-bottom: 0.5rem;"><i class="fas fa-lock"></i> Admin Access</h2>
+            <p style="text-align: center; color: #666; margin: 1rem 0; font-size: 0.9rem;">Enter 4-digit Security PIN to Continue</p>
+            <form id="adminPinForm">
+                <input type="text" id="adminPin" placeholder="Enter PIN" required maxlength="4" pattern="[0-9]{4}" style="border: 2px solid #1a237e; letter-spacing: 0.5rem; text-align: center; font-size: 1.5rem; padding: 1rem;">
+                <button type="submit" style="background: linear-gradient(135deg, #1a237e 0%, #283593 100%); font-weight: bold; text-transform: uppercase; letter-spacing: 1px;"><i class="fas fa-key"></i> Verify PIN</button>
+            </form>
+            <p style="text-align: center;">
+                <a href="#" onclick="closeAdminPin(); showLogin(); return false;">Back to User Login</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAdminLogin()">&times;</span>
+            <h2 style="color: #1a237e; border-bottom: 3px solid #1a237e; padding-bottom: 0.5rem;"><i class="fas fa-user-shield"></i> Admin Login</h2>
+            <p style="text-align: center; color: #666; margin: 1rem 0;">Secure Administrator Access</p>
+            <form id="adminLoginForm">
+                <input type="email" id="adminEmail" placeholder="Admin Email" required style="border: 2px solid #1a237e;">
+                <input type="password" id="adminPassword" placeholder="Admin Password" required style="border: 2px solid #1a237e;">
+                <button type="submit" style="background: linear-gradient(135deg, #1a237e 0%, #283593 100%); font-weight: bold; text-transform: uppercase; letter-spacing: 1px;"><i class="fas fa-shield-alt"></i> Login as Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- About Us Modal -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close" onclick="closeAboutUs()">&times;</span>
+            <h2 style="color: #2c5aa0; text-align: center;"><i class="fas fa-info-circle"></i> About Medicart</h2>
+            
+            <div style="margin: 1.5rem 0;">
+                <h3 style="color: #4CAF50;"><i class="fas fa-hospital"></i> Who We Are</h3>
+                <p>Medicart is your trusted online pharmacy delivering quality healthcare products at your doorstep. We are committed to making healthcare accessible, affordable, and convenient for everyone.</p>
+            </div>
+            
+            <div style="margin: 1.5rem 0;">
+                <h3 style="color: #4CAF50;"><i class="fas fa-star"></i> Our Features</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="padding: 0.5rem 0;"><i class="fas fa-check-circle" style="color: #4CAF50;"></i> <strong>Authentic Medicines:</strong> 100% genuine products from trusted brands</li>
+                    <li style="padding: 0.5rem 0;"><i class="fas fa-check-circle" style="color: #4CAF50;"></i> <strong>Wide Range:</strong> Medicines, vitamins, personal care, baby care & skincare</li>
+                    <li style="padding: 0.5rem 0;"><i class="fas fa-check-circle" style="color: #4CAF50;"></i> <strong>Fast Delivery:</strong> Quick delivery within 2-3 business days</li>
+                    <li style="padding: 0.5rem 0;"><i class="fas fa-check-circle" style="color: #4CAF50;"></i> <strong>Prescription Upload:</strong> AI-powered prescription reading with OCR</li>
+                    <li style="padding: 0.5rem 0;"><i class="fas fa-check-circle" style="color: #4CAF50;"></i> <strong>24/7 Support:</strong> AI chatbot and customer support always available</li>
+                    <li style="padding: 0.5rem 0;"><i class="fas fa-check-circle" style="color: #4CAF50;"></i> <strong>Exclusive Offers:</strong> Up to 50% OFF and Buy 1 Get 1 deals</li>
+                    <li style="padding: 0.5rem 0;"><i class="fas fa-check-circle" style="color: #4CAF50;"></i> <strong>Multiple Payments:</strong> UPI, Cards, Net Banking & Cash on Delivery</li>
+                    <li style="padding: 0.5rem 0;"><i class="fas fa-check-circle" style="color: #4CAF50;"></i> <strong>Secure Platform:</strong> Safe and encrypted transactions</li>
+                </ul>
+            </div>
+            
+            <div style="margin: 1.5rem 0;">
+                <h3 style="color: #4CAF50;"><i class="fas fa-bullseye"></i> Our Mission</h3>
+                <p>To provide accessible, affordable, and quality healthcare products to every household in India, making health and wellness a priority for all.</p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem; padding: 1rem; background: #f5f5f5; border-radius: 8px;">
+                <p style="margin: 0; color: #2c5aa0; font-weight: bold;"><i class="fas fa-phone"></i> Contact: +91 7019335148 | <i class="fas fa-envelope"></i> info@medicart.com</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact/Complaint Modal -->
+    <div id="complaintModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeComplaint()">&times;</span>
+            <h2>Contact Us / Send Complaint</h2>
+            <p>Have a question or complaint? Send us a message and we'll respond soon!</p>
+            <textarea id="complaintMessage" placeholder="Type your message here..." rows="6" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-family: Arial; resize: vertical;"></textarea>
+            <button onclick="sendComplaint()" style="width: 100%; background: #4CAF50; color: white; border: none; padding: 0.75rem; border-radius: 5px; cursor: pointer; margin-top: 1rem; font-size: 1rem;">Send Message</button>
+        </div>
+    </div>
+
+    <!-- My Orders Modal -->
+    <div id="myOrdersModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <span class="close" onclick="closeMyOrders()">&times;</span>
+            <h2><i class="fas fa-shopping-bag"></i> My Orders</h2>
+            <div id="ordersList" style="max-height: 500px; overflow-y: auto;">
+                <!-- Orders will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeProfile()">&times;</span>
+            <h2>My Profile</h2>
+            <div class="profile-info">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle" style="font-size: 4rem; color: #2c5aa0;"></i>
+                </div>
+                <div class="profile-details">
+                    <p><strong>Name:</strong> <span id="profileName"></span></p>
+                    <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+                    <p><strong>Contact:</strong> <span id="profilePhone"></span></p>
+                </div>
+                <button id="adminDashboardBtn" onclick="window.location.href='admin.html'" style="width: 100%; background: #FF9800; color: white; border: none; padding: 0.75rem; border-radius: 5px; cursor: pointer; margin-bottom: 0.5rem; display: none;">
+                    <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+                </button>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Medicart</h3>
+                <p>Your trusted online pharmacy delivering quality healthcare products at your doorstep. We offer authentic medicines, vitamins, personal care, and baby care products with fast delivery, prescription upload, 24/7 support, and exclusive offers.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#" onclick="showAboutUs(); return false;">About Us</a></li>
+                    <li><a href="#" onclick="showComplaint(); return false;">Contact Us</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#" onclick="showAdminLogin(); return false;" style="color: #FF9800;"><i class="fas fa-user-shield"></i> Admin Login</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Info</h3>
+                <p><i class="fas fa-phone"></i> +91 7019335148</p>
+                <p><i class="fas fa-envelope"></i> info@medicart.com</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chat Button -->
+    <div class="chat-button" onclick="toggleChat()">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- Chat Window -->
+    <div id="chatWindow" class="chat-window">
+        <div class="chat-header">
+            <h3><i class="fas fa-robot"></i> AI Assistant</h3>
+            <button onclick="toggleChat()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="chatMessages" class="chat-messages">
+            <div class="bot-message">Hi! 👋 I'm your AI assistant. Ask me anything about products, delivery, payments, or offers!</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userMessage" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        function showPrescriptionUpload() {
+            document.getElementById('prescriptionModal').style.display = 'block';
+        }
+        
+        function closePrescription() {
+            document.getElementById('prescriptionModal').style.display = 'none';
+            document.getElementById('prescriptionResult').innerHTML = '';
+            document.getElementById('uploadedImage').innerHTML = '';
+        }
+        
+        async function handlePrescriptionUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const resultDiv = document.getElementById('prescriptionResult');
+            const imageDiv = document.getElementById('uploadedImage');
+            
+            imageDiv.innerHTML = `<img src="${URL.createObjectURL(file)}" style="max-width: 100%; max-height: 200px; border-radius: 5px;">`;
+            resultDiv.innerHTML = '<p style="text-align: center;"><i class="fas fa-spinner fa-spin"></i> Reading prescription...</p>';
+            
+            try {
+                const result = await Tesseract.recognize(file, 'eng');
+                const text = result.data.text.toLowerCase();
+                
+                const medicineKeywords = ['paracetamol', 'dolo', 'vitamin', 'tablet', 'syrup', 'capsule', 'mg', 'ml', 'medicine', 'drug', 'dose', 'prescription', 'doctor', 'patient'];
+                const hasMedicineKeywords = medicineKeywords.some(keyword => text.includes(keyword));
+                
+                if (!hasMedicineKeywords) {
+                    resultDiv.innerHTML = '<div class="error"><i class="fas fa-exclamation-circle"></i> <strong>Not detected as a prescription</strong></div>';
+                    return;
+                }
+                
+                const matchedProducts = products.filter(product => {
+                    const productWords = product.name.toLowerCase().split(' ');
+                    return productWords.some(word => text.includes(word) && word.length > 3);
+                });
+                
+                if (matchedProducts.length > 0) {
+                    resultDiv.innerHTML = '<h3>Available Products:</h3>' + matchedProducts.map(product => 
+                        `<div class="available"><strong>${product.name}</strong> - ₹${product.price} <button onclick="addToCart(${product.id})" style="float: right; padding: 0.25rem 0.5rem; background: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">Add to Cart</button></div>`
+                    ).join('');
+                } else {
+                    resultDiv.innerHTML = '';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<div class="error"><i class="fas fa-exclamation-triangle"></i> Error reading image</div>';
+            }
+        }
+    </script>
+</body>
+</html>
